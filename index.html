@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>旅遊手冊</title>
+<style>
+  :root { --bg:#f0f7ff; --card:#fff; --pri:#4a90e2; --priL:#dcebff; --priD:#2c6cb8; --txt:#2f3e4e; --mut:#788a9e; --bd:#cfe2f7; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",sans-serif; background:var(--bg); color:var(--txt); padding-bottom:84px; }
+  header { background:var(--pri); color:#fff; padding:14px 16px; border-radius:0 0 20px 20px; position:sticky; top:0; z-index:10; display:flex; justify-content:space-between; align-items:center; box-shadow:0 3px 0 var(--priD); }
+  header h1 { margin:0; font-size:1.15rem; }
+  header small { opacity:.9; font-size:.75rem; }
+  .pill { background:rgba(255,255,255,.22); border:1.5px solid #fff; color:#fff; border-radius:99px; padding:5px 11px; font-size:.75rem; font-weight:700; cursor:pointer; }
+  main { max-width:600px; margin:0 auto; padding:14px; }
+  .page { display:none; } .page.on { display:block; }
+  .card { background:var(--card); border:2px solid var(--bd); border-radius:18px; padding:14px; margin-bottom:12px; box-shadow:0 3px 0 #d5e6f8; }
+  .ct { font-weight:700; color:var(--priD); display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .chip { background:var(--priL); color:var(--priD); border:none; border-radius:99px; padding:3px 9px; font-size:.72rem; font-weight:700; cursor:pointer; }
+  .route { display:flex; justify-content:space-between; align-items:center; text-align:center; background:var(--bg); border:1.5px dashed var(--pri); border-radius:12px; padding:10px; margin-top:8px; }
+  .code { font-size:1.2rem; font-weight:700; color:var(--priD); }
+  .mut { font-size:.76rem; color:var(--mut); }
+  .tabs { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:10px; }
+  .tab { flex:0 0 auto; background:#fff; border:2px solid var(--bd); border-radius:14px; padding:7px 12px; font-weight:700; cursor:pointer; font-size:.82rem; }
+  .tab.on { background:var(--pri); color:#fff; border-color:var(--priD); }
+  .row { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 4px; border-bottom:1.5px dashed var(--bd); cursor:pointer; }
+  .row:last-child { border-bottom:none; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  .full { grid-column:1 / -1; }
+  input, select, textarea { width:100%; padding:8px 10px; border:2px solid var(--bd); border-radius:10px; font-size:.9rem; font-family:inherit; }
+  .btn { width:100%; background:var(--pri); color:#fff; border:none; border-radius:12px; padding:10px; font-weight:700; font-size:.9rem; cursor:pointer; box-shadow:0 3px 0 var(--priD); }
+  .btn.soft { background:var(--priL); color:var(--priD); box-shadow:none; }
+  .btn.red { background:#e06c75; box-shadow:0 3px 0 #b84a53; }
+  nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:2px solid var(--bd); display:flex; justify-content:space-around; padding:7px 4px calc(7px + env(safe-area-inset-bottom)); }
+  nav button { background:none; border:none; font-size:.72rem; font-weight:700; color:var(--mut); padding:5px 12px; border-radius:12px; cursor:pointer; }
+  nav button.on { background:var(--priL); color:var(--priD); }
+  .mb { display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:50; align-items:center; justify-content:center; padding:16px; }
+  .mb.on { display:flex; }
+  .md { background:#fff; border-radius:18px; padding:16px; width:100%; max-width:400px; max-height:85vh; overflow-y:auto; }
+</style>
+</head>
+<body>
+
+<header>
+  <div onclick="editTrip()" style="cursor:pointer;">
+    <h1 id="tTitle">✈️ 東京 5 天 4 夜</h1>
+    <small id="tSub">2027/02/10–02/14 ・ 2人（點此編輯）</small>
+  </div>
+  <button class="pill" onclick="openSync()">同步/分享</button>
+</header>
+
+<main>
+  <section id="p-flight" class="page on">
+    <div id="fList"></div>
+    <div id="hList"></div>
+    <button class="btn soft" onclick="editHotel(-1)">＋ 新增住宿</button>
+  </section>
+
+  <section id="p-itin" class="page">
+    <div class="tabs" id="dayTabs"></div>
+    <div class="card" id="itinBox"></div>
+  </section>
+
+  <section id="p-exp" class="page">
+    <div class="card">
+      <div class="grid">
+        <div class="route" style="display:block;margin:0;"><div class="mut">總計(台幣)</div><div class="code" id="totTWD">0</div></div>
+        <div class="route" style="display:block;margin:0;"><div class="mut">日幣匯率</div><input id="rate" type="number" step="0.001" value="0.215" onchange="renderExp()" style="text-align:center;padding:4px;" /></div>
+      </div>
+      <div class="mut" id="paySum" style="text-align:center;"></div>
+    </div>
+    <div class="card">
+      <div class="ct"><span>➕ 新增花費</span></div>
+      <div class="grid">
+        <input id="eDate" type="date" />
+        <select id="eCat"><option>餐飲</option><option>住宿</option><option>交通</option><option>門票</option><option>伴手禮</option><option>其他</option></select>
+        <input id="eName" class="full" placeholder="項目名稱" />
+        <input id="eAmt" type="number" placeholder="金額" />
+        <select id="eCur"><option>JPY</option><option>TWD</option></select>
+        <input id="ePay" class="full" placeholder="誰付款" value="我" />
+      </div>
+      <button class="btn" onclick="addExp()">新增紀錄</button>
+    </div>
+    <div class="card"><div class="ct"><span>明細（點項目可編輯）</span></div><div id="eList"></div></div>
+  </section>
+
+  <section id="p-pack" class="page">
+    <div class="card">
+      <div class="ct"><span>🧳 行李清單（點文字可編輯）</span><span class="chip" id="pCnt">0/0</span></div>
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input id="pIn" placeholder="新增物品" />
+        <button class="btn" style="width:auto;white-space:nowrap;" onclick="addPack()">新增</button>
+      </div>
+      <div id="pList"></div>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" onclick="go('flight',this)">✈️<br>航班住宿</button>
+  <button onclick="go('itin',this)">🗓️<br>每日行程</button>
+  <button onclick="go('exp',this)">💰<br>記帳</button>
+  <button onclick="go('pack',this)">🧳<br>行李</button>
+</nav>
+
+<div class="mb" id="mEdit"><div class="md"><div class="ct"><span id="mTit">編輯</span><button class="chip" onclick="closeM('mEdit')">✕</button></div><div id="mBody"></div></div></div>
+<div class="mb" id="mSync"><div class="md"><div class="ct"><span>匯出/匯入資料碼</span><button class="chip" onclick="closeM('mSync')">✕</button></div><textarea id="sTxt" rows="5" placeholder="產生資料碼或貼上旅伴的資料碼"></textarea><div class="grid" style="margin-top:8px;"><button class="btn" onclick="expAll()">產生資料碼</button><button class="btn soft" onclick="impAll()">匯入覆蓋</button></div></div></div>
+
+<script>
+const DEF = {
+  trip:{title:'✈️ 東京 5 天 4 夜', sub:'2027/02/10–02/14 ・ 2人'},
+  flights:[
+    {lbl:'🛫 去程',air:'CI10
