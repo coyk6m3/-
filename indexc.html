@@ -7,7 +7,7 @@
 :root{--ink:#24364b;--muted:#718096;--blue:#b9d9ec;--ice:#eef7fb;--navy:#31516b;--pink:#f5dfe1;--white:#fff;--line:#e2edf3;--shadow:0 12px 32px #294b6412}
 *{box-sizing:border-box}body{margin:0;background:#f5f9fb;color:var(--ink);font-family:ui-rounded,"Noto Sans TC",system-ui,sans-serif}
 header{background:linear-gradient(120deg,#dceef7,#f7e9ed);padding:34px max(22px,calc((100% - 1120px)/2)) 28px;position:relative;overflow:hidden}
-header:after{content:"❄";position:absolute;right:5%;top:-30px;font-size:120px;color:#fff8}
+header:after{content:"❄";position:absolute;right:8%;top:10px;font-size:60px;color:#fff9}
 .eyebrow{letter-spacing:.16em;font-size:12px;color:#55738a;font-weight:800}h1{font-size:clamp(28px,5vw,46px);margin:8px 0;color:#29455c}.sub{color:#587186;margin:0}
 .wrap{max-width:1120px;margin:auto;padding:22px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-2px}.stat,.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:17px;box-shadow:var(--shadow)}
@@ -19,14 +19,19 @@ section.page{display:none}section.page.active{display:block}.section-title{displ
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card h3{margin:0 0 10px}.label{font-size:12px;color:var(--muted);margin-bottom:4px}.value{font-weight:700}.pill{display:inline-block;background:#edf6fa;border-radius:20px;padding:5px 9px;font-size:12px;margin:3px}
 .daytabs{display:flex;gap:8px;overflow:auto;padding:8px 0 16px}.daytabs button{border:1px solid var(--line);background:white;border-radius:13px;padding:10px 14px;min-width:76px;color:var(--ink);cursor:pointer}.daytabs button.active{background:#dceef7;border-color:#b9d9ec}
 .timeline{border-left:2px solid #c7deeb;margin:12px 0 0 12px;padding-left:22px}.stop{position:relative;padding:0 0 22px}.stop:before{content:"";position:absolute;left:-29px;top:4px;width:12px;height:12px;background:#7eacc8;border:3px solid white;border-radius:50%;box-shadow:0 0 0 1px #b9d9ec}.time{font-size:12px;color:#64839a;font-weight:800}.stop h4{margin:4px 0}.stop p{margin:3px 0;color:var(--muted);font-size:14px}
+.stop-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
 input,select,textarea{border:1px solid #d9e6ed;border-radius:10px;padding:10px;font:inherit;color:var(--ink);background:white;max-width:100%}
 .form{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.form input,.form select{flex:1;min-width:120px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}.check{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.check input{width:18px;height:18px}
-.smallbtn{border:0;background:#edf4f8;color:#46647a;border-radius:9px;padding:7px 10px;cursor:pointer}.danger{background:#fff0f0;color:#a34c55}
+.smallbtn{border:0;background:#edf4f8;color:#46647a;border-radius:9px;padding:6px 10px;cursor:pointer;font-size:12px;font-weight:700}.danger{background:#fff0f0;color:#a34c55}
 .total{font-size:26px;font-weight:800;color:#31516b}.empty{color:var(--muted);padding:16px 0}
 footer{text-align:center;color:#8497a5;font-size:12px;padding:28px}
 a{color:#426e8b} .notice{background:#fff8e9;border:1px solid #f1e2bb;border-radius:14px;padding:13px;color:#78643d;font-size:13px;line-height:1.6}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(36,54,75,.45);z-index:20;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:420px;box-shadow:var(--shadow)}
+.modal h3{margin:0 0 12px}.modal .field{margin-bottom:10px}.modal .field input,.modal .field select,.modal .field textarea{width:100%}
 @media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.wrap{padding:15px}header{padding:28px 20px}.section-title{align-items:start;flex-direction:column}table{font-size:12px}td,th{padding:9px 5px}}
 </style>
 </head>
@@ -61,8 +66,9 @@ a{color:#426e8b} .notice{background:#fff8e9;border:1px solid #f1e2bb;border-radi
  </div>
 </section>
 <section id="itinerary" class="page">
- <div class="section-title"><div><h2>每日行程時間軸</h2><div class="muted">點選日期切換；交通及時間為規劃建議，請依實際班次調整。</div></div></div>
- <div class="daytabs" id="daytabs"></div><div class="card" id="daycontent"></div>
+ <div class="section-title"><div><h2>每日行程時間軸</h2><div class="muted">點選日期切換；點行程右側「編輯」即可修改內容，時間以整點／半小時為基準。</div></div></div>
+ <div class="daytabs" id="daytabs"></div>
+ <div class="card" id="daycontent"></div>
 </section>
 <section id="expenses" class="page">
  <div class="section-title"><div><h2>旅遊記帳</h2><div class="muted">新增支出並自動加總；目前資料儲存在這台裝置的瀏覽器。</div></div></div>
@@ -86,24 +92,101 @@ a{color:#426e8b} .notice{background:#fff8e9;border:1px solid #f1e2bb;border-radi
 <section id="memo" class="page">
  <div class="section-title"><div><h2>旅遊備忘錄</h2><div class="muted">輸入重要資訊、預約提醒及緊急聯絡方式。</div></div></div>
  <div class="card"><textarea id="memoText" rows="10" style="width:100%" placeholder="例如：滑雪課程預約、接駁車資訊、保險資料、緊急聯絡人……" oninput="saveMemo()"></textarea><p class="muted">備忘錄會自動儲存在本機瀏覽器。</p></div>
- <div class="notice" style="margin-top:14px"><b>多人共編說明：</b>此版本是可操作的單機原型，記帳、行李勾選及備忘錄會保存在目前裝置的瀏覽器，尚未連接雲端資料庫，因此不同旅伴不會自動同步。若要真正多人即時共編，需要部署網站並設定 Firebase／Supabase 等雲端資料庫、登入及分享權限。</div>
- <div class="card" style="margin-top:14px"><h3>資料備份／轉移</h3><p class="muted">可匯出目前裝置的記帳、行李與備忘錄資料，再傳給旅伴備份。</p><button class="btn primary" onclick="exportData()">匯出資料 JSON</button><label class="btn" for="importFile">匯入資料</label><input id="importFile" type="file" accept=".json" style="display:none" onchange="importData(event)"></div>
+ <div class="notice" style="margin-top:14px"><b>多人共編說明：</b>此版本是可操作的單機原型，行程修改、記帳、行李勾選及備忘錄會保存在目前裝置的瀏覽器，尚未連接雲端資料庫，因此不同旅伴不會自動同步。若要真正多人即時共編，需要部署網站並設定 Firebase／Supabase 等雲端資料庫、登入及分享權限。</div>
+ <div class="card" style="margin-top:14px"><h3>資料備份／轉移</h3><p class="muted">可匯出目前裝置的行程、記帳、行李與備忘錄資料，再傳給旅伴備份。</p><button class="btn primary" onclick="exportData()">匯出資料 JSON</button><label class="btn" for="importFile">匯入資料</label><input id="importFile" type="file" accept=".json" style="display:none" onchange="importData(event)"></div>
 </section>
 <footer>Made for your Hokkaido winter journey · 行程及交通資訊出發前請再次確認</footer>
 </main>
+
+<div class="modal-bg" id="stopModal">
+ <div class="modal">
+  <h3 id="stopModalTitle">編輯行程</h3>
+  <div class="field"><div class="label">時間（整點／半小時）</div><select id="stTime"></select></div>
+  <div class="field"><div class="label">行程標題</div><input id="stTitle" placeholder="例如：小樽運河散步"></div>
+  <div class="field"><div class="label">交通方式／詳細內容</div><textarea id="stDesc" rows="3" placeholder="例如：JR 札幌站搭車至小樽站"></textarea></div>
+  <div class="field"><div class="label">預計停留時間</div><input id="stStay" placeholder="例如：約 2 小時"></div>
+  <div class="row" style="margin-top:14px">
+   <button class="btn" onclick="closeStopModal()">取消</button>
+   <button class="btn primary" onclick="saveStop()">儲存</button>
+  </div>
+ </div>
+</div>
+
 <script>
-const days=[
- {name:"Day 1",date:"抵達日",title:"台灣 → 新千歲 → 札幌",items:[["依航班","抵達新千歲機場","入境、領取行李、購買交通票券","機場"],["抵達後","前往札幌市區","JR 快速 Airport 或機場巴士；依住宿位置選擇","約 40–80 分鐘，依交通方式"],["傍晚","札幌市區散策","札幌車站、大通公園；晚餐可吃湯咖哩或拉麵","彈性安排"]]},
- {name:"Day 2",date:"小樽一日遊",title:"札幌 → 小樽 → 札幌",items:[["上午","前往小樽","JR 札幌站搭車至小樽站","車程約 35–45 分鐘"],["上午–下午","小樽運河、堺町通","散步、玻璃工藝、音樂盒堂、甜點與海鮮","約 4–6 小時"],["傍晚","返回札幌","JR 回札幌；晚餐及自由活動","車程約 35–45 分鐘"]]},
- {name:"Day 3",date:"移動日",title:"札幌 → 二世谷",items:[["上午","退房、前往二世谷","預約冬季巴士或確認 JR 轉乘；行李較多建議預約接駁","依班次約 2.5–4 小時"],["下午","入住及雪具準備","辦理入住、確認雪場／租借裝備／課程","約 1–2 小時"],["晚上","度假村周邊晚餐","早點休息，準備隔日滑雪","彈性安排"]]},
- {name:"Day 4",date:"滑雪日 1",title:"二世谷滑雪初體驗",items:[["08:00","早餐與裝備確認","穿著分層保暖衣物，確認雪票、雪具及保險","約 1 小時"],["09:00","滑雪課程／雪場練習","初學者建議預約教練，從平地、煞車與轉彎開始","約 3–4 小時"],["12:00","雪場午餐","休息補充熱量與水分","約 1 小時"],["13:00","下午滑雪","依體力及程度選擇適合雪道","約 2–3 小時"],["傍晚","歸還裝備／溫泉","確認隔日雪場與天氣，泡湯放鬆","彈性安排"]]},
- {name:"Day 5",date:"滑雪日 2",title:"二世谷自由滑雪日",items:[["上午","滑雪練習","依程度選擇雪道；留意雪場公告及天候","約 3 小時"],["中午","雪場午餐","補充體力、休息","約 1 小時"],["下午","自由滑雪／雪上活動","可安排滑雪、雪鞋健行或度假村活動","約 2–3 小時"],["晚上","二世谷晚餐","整理行李，確認隔日交通","彈性安排"]]},
- {name:"Day 6",date:"返回札幌",title:"二世谷 → 札幌・購物美食",items:[["上午","退房、返回札幌","預約巴士或確認 JR 班次；冬季交通請預留緩衝","依班次約 2.5–4 小時"],["下午","札幌市區購物","札幌車站、大通、狸小路或地下街","約 2–4 小時"],["晚上","札幌晚餐","海鮮、成吉思汗烤肉或拉麵","彈性安排"]]},
- {name:"Day 7",date:"回程日",title:"札幌 → 新千歲 → 台灣",items:[["依航班","退房及前往機場","JR 快速 Airport 或機場巴士，依航班時間提早出發","約 40–80 分鐘"],["起飛前","機場報到及採買","確認航空公司報到時間、行李規定及航廈","依航空公司規定"],["依航班","返回台灣","旅程結束","—"]]}
+const DEFAULT_DAYS=[
+ {name:"Day 1",date:"抵達日",title:"台灣 → 新千歲 → 札幌",items:[["13:00","抵達新千歲機場","入境、領取行李、購買交通票券","機場"],["14:30","前往札幌市區","JR 快速 Airport 或機場巴士；依住宿位置選擇","約 40–80 分鐘，依交通方式"],["17:00","札幌市區散策","札幌車站、大通公園；晚餐可吃湯咖哩或拉麵","彈性安排"]]},
+ {name:"Day 2",date:"小樽一日遊",title:"札幌 → 小樽 → 札幌",items:[["09:00","前往小樽","JR 札幌站搭車至小樽站","車程約 35–45 分鐘"],["10:00","小樽運河、堺町通","散步、玻璃工藝、音樂盒堂、甜點與海鮮","約 4–6 小時"],["17:00","返回札幌","JR 回札幌；晚餐及自由活動","車程約 35–45 分鐘"]]},
+ {name:"Day 3",date:"移動日",title:"札幌 → 二世谷",items:[["09:30","退房、前往二世谷","預約冬季巴士或確認 JR 轉乘；行李較多建議預約接駁","依班次約 2.5–4 小時"],["14:00","入住及雪具準備","辦理入住、確認雪場／租借裝備／課程","約 1–2 小時"],["18:00","度假村周邊晚餐","早點休息，準備隔日滑雪","彈性安排"]]},
+ {name:"Day 4",date:"滑雪日 1",title:"二世谷滑雪初體驗",items:[["08:00","早餐與裝備確認","穿著分層保暖衣物，確認雪票、雪具及保險","約 1 小時"],["09:00","滑雪課程／雪場練習","初學者建議預約教練，從平地、煞車與轉彎開始","約 3–4 小時"],["12:00","雪場午餐","休息補充熱量與水分","約 1 小時"],["13:00","下午滑雪","依體力及程度選擇適合雪道","約 2–3 小時"],["17:00","歸還裝備／溫泉","確認隔日雪場與天氣，泡湯放鬆","彈性安排"]]},
+ {name:"Day 5",date:"滑雪日 2",title:"二世谷自由滑雪日",items:[["09:00","滑雪練習","依程度選擇雪道；留意雪場公告及天候","約 3 小時"],["12:00","雪場午餐","補充體力、休息","約 1 小時"],["13:30","自由滑雪／雪上活動","可安排滑雪、雪鞋健行或度假村活動","約 2–3 小時"],["18:00","二世谷晚餐","整理行李，確認隔日交通","彈性安排"]]},
+ {name:"Day 6",date:"返回札幌",title:"二世谷 → 札幌・購物美食",items:[["09:30","退房、返回札幌","預約巴士或確認 JR 班次；冬季交通請預留緩衝","依班次約 2.5–4 小時"],["14:00","札幌市區購物","札幌車站、大通、狸小路或地下街","約 2–4 小時"],["18:30","札幌晚餐","海鮮、成吉思汗烤肉或拉麵","彈性安排"]]},
+ {name:"Day 7",date:"回程日",title:"札幌 → 新千歲 → 台灣",items:[["09:00","退房及前往機場","JR 快速 Airport 或機場巴士，依航班時間提早出發","約 40–80 分鐘"],["11:00","機場報到及採買","確認航空公司報到時間、行李規定及航廈","依航空公司規定"],["14:00","返回台灣","旅程結束","—"]]}
 ];
-let currentDay=0;
-function renderDays(){document.getElementById('daytabs').innerHTML=days.map((d,i)=>`<button class="${i===currentDay?'active':''}" onclick="selectDay(${i})"><b>${d.name}</b><br><small>${d.date}</small></button>`).join('');let d=days[currentDay];document.getElementById('daycontent').innerHTML=`<h3>${d.title}</h3><div class="timeline">${d.items.map(x=>`<div class="stop"><div class="time">${x[0]}</div><h4>${x[1]}</h4><p>🚆 ${x[2]}</p><p>⏱ ${x[3]}</p></div>`).join('')}</div>`}
+
+const TIME_SLOTS=[];
+for(let h=0;h<24;h++){
+ const hh=String(h).padStart(2,'0');
+ TIME_SLOTS.push(`${hh}:00`,`${hh}:30`);
+}
+document.getElementById('stTime').innerHTML=TIME_SLOTS.map(t=>`<option value="${t}">${t}</option>`).join('');
+
+let days=JSON.parse(localStorage.getItem('hk_days')||'null')||DEFAULT_DAYS;
+let currentDay=0, editingStopIdx=-1;
+
+function saveDays(){localStorage.setItem('hk_days',JSON.stringify(days))}
+function renderDays(){
+ document.getElementById('daytabs').innerHTML=days.map((d,i)=>`<button class="${i===currentDay?'active':''}" onclick="selectDay(${i})"><b>${d.name}</b><br><small>${d.date}</small></button>`).join('');
+ let d=days[currentDay];
+ document.getElementById('daycontent').innerHTML=`
+  <div class="row" style="margin-bottom:10px">
+   <h3 style="margin:0">${esc(d.title)}</h3>
+   <button class="btn primary" style="padding:7px 13px;font-size:13px" onclick="openStopModal(-1)">＋ 新增行程</button>
+  </div>
+  <div class="timeline">${d.items.map((x,idx)=>`
+   <div class="stop">
+    <div class="stop-head">
+     <div class="time">${esc(x[0])}</div>
+     <div style="display:flex;gap:6px">
+      <button class="smallbtn" onclick="openStopModal(${idx})">編輯</button>
+      <button class="smallbtn danger" onclick="delStop(${idx})">刪除</button>
+     </div>
+    </div>
+    <h4>${esc(x[1])}</h4>
+    <p>🚆 ${esc(x[2])}</p>
+    <p>⏱ ${esc(x[3])}</p>
+   </div>`).join('')||'<div class="empty">這天還沒有行程，點右上角「＋ 新增行程」開始安排！</div>'}
+  </div>`;
+}
 function selectDay(i){currentDay=i;renderDays()}
+function openStopModal(idx){
+ editingStopIdx=idx;
+ const isNew=idx===-1;
+ document.getElementById('stopModalTitle').textContent=isNew?'新增行程':'編輯行程';
+ const item=isNew?['09:00','','','約 1 小時']:days[currentDay].items[idx];
+ const timeSel=document.getElementById('stTime');
+ timeSel.value=TIME_SLOTS.includes(item[0])?item[0]:'09:00';
+ document.getElementById('stTitle').value=item[1]||'';
+ document.getElementById('stDesc').value=item[2]||'';
+ document.getElementById('stStay').value=item[3]||'';
+ document.getElementById('stopModal').classList.add('open');
+}
+function closeStopModal(){document.getElementById('stopModal').classList.remove('open')}
+function saveStop(){
+ const t=document.getElementById('stTime').value;
+ const title=document.getElementById('stTitle').value.trim();
+ const desc=document.getElementById('stDesc').value.trim();
+ const stay=document.getElementById('stStay').value.trim();
+ if(!title){alert('請輸入行程標題');return}
+ if(editingStopIdx===-1) days[currentDay].items.push([t,title,desc,stay]);
+ else days[currentDay].items[editingStopIdx]=[t,title,desc,stay];
+ days[currentDay].items.sort((a,b)=>a[0].localeCompare(b[0]));
+ saveDays();renderDays();closeStopModal();
+}
+function delStop(idx){
+ if(!confirm('確定要刪除這個行程嗎？'))return;
+ days[currentDay].items.splice(idx,1);saveDays();renderDays();
+}
+
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('section.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.page).classList.add('active')}));
 let expenses=JSON.parse(localStorage.getItem('hk_expenses')||'[]'),packing=JSON.parse(localStorage.getItem('hk_packing')||'null')||['護照','機票／住宿訂單','滑雪保險','防水外套與雪褲','發熱衣／保暖中層','防水手套','毛帽／脖圍','雪襪','雪鏡／太陽眼鏡','防水雪靴','護唇膏／防曬','充電器／行動電源','常備藥品'];
 function persist(){localStorage.setItem('hk_expenses',JSON.stringify(expenses));localStorage.setItem('hk_packing',JSON.stringify(packing))}
@@ -115,8 +198,8 @@ function addPack(){let v=document.getElementById('packInput').value.trim();if(!v
 function delPack(i){packing.splice(i,1);persist();renderPacking()}
 function saveMemo(){localStorage.setItem('hk_memo',document.getElementById('memoText').value)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function exportData(){let data={expenses,packing,memo:document.getElementById('memoText').value};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='hokkaido-trip-data.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);expenses=d.expenses||[];packing=d.packing||[];document.getElementById('memoText').value=d.memo||'';saveMemo();persist();renderExpenses();renderPacking();alert('資料匯入完成')}catch(e){alert('檔案格式不正確')}};r.readAsText(f)}
+function exportData(){let data={days,expenses,packing,memo:document.getElementById('memoText').value};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='hokkaido-trip-data.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(Array.isArray(d.days))days=d.days;expenses=d.expenses||[];packing=d.packing||[];document.getElementById('memoText').value=d.memo||'';saveDays();saveMemo();persist();renderDays();renderExpenses();renderPacking();alert('資料匯入完成')}catch(e){alert('檔案格式不正確')}};r.readAsText(f)}
 renderDays();renderExpenses();renderPacking();document.getElementById('memoText').value=localStorage.getItem('hk_memo')||'';
 </script>
 </body></html>
