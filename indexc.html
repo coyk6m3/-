@@ -50,7 +50,7 @@ a{color:#426e8b} .notice{background:#fff8e9;border:1px solid #f1e2bb;border-radi
 <section id="home" class="page active">
  <div class="section-title"><div><h2>冬日旅程，準備出發！</h2><div class="muted">目前先依照 7 天 6 夜範例行程建立，可自行修改。</div></div></div>
  <div class="grid2">
-  <div class="card"><h3>🗺️ 行程路線</h3><p>新千歲機場 → 札幌 → 小樽 → 二世谷 → 札幌 → 新千歲機場</p><span class="pill">城市觀光</span><span class="pill">粉雪滑雪</span><span class="pill">美食溫泉</span></div>
+  <div class="card"><h3>🗺️ 行程路線</h3><p id="routeSummary">新千歲機場 → 札幌 → 小樽 → 二世谷 → 札幌 → 新千歲機場</p><span class="pill">城市觀光</span><span class="pill">粉雪滑雪</span><span class="pill">美食溫泉</span></div>
   <div class="card"><h3>🎿 旅程亮點</h3><p>小樽運河雪景、二世谷兩日滑雪、札幌美食與購物。可依航班時間調整首末日。</p></div>
   <div class="card"><h3>🔖 出發前提醒</h3><ul><li>預訂滑雪課程、雪具與纜車票。</li><li>冬季機場巴士座位可能有限，提早確認預約。</li><li>確認旅遊保險涵蓋滑雪活動。</li></ul></div>
   <div class="card"><h3>🔗 官方旅遊資訊</h3><p><a target="_blank" href="https://www.visit-hokkaido.jp/en/">北海道官方旅遊網站</a></p><p><a target="_blank" href="https://www.niseko.ne.jp/en/">Niseko United</a></p><p><a target="_blank" href="https://www.japan.travel/en/spot/2161/">日本觀光局：小樽</a></p></div>
@@ -135,6 +135,10 @@ let currentDay=0, editingStopIdx=-1;
 
 function saveDays(){localStorage.setItem('hk_days',JSON.stringify(days))}
 function renderDays(){
+ const routeEl = document.getElementById('routeSummary');
+if (routeEl) {
+  routeEl.textContent = days.map(d => d.title || d.name).join(' ／ ');
+}
  document.getElementById('daytabs').innerHTML=days.map((d,i)=>`<button class="${i===currentDay?'active':''}" onclick="selectDay(${i})"><b>${d.name}</b><br><small>${d.date}</small></button>`).join('');
  let d=days[currentDay];
  document.getElementById('daycontent').innerHTML=`
