@@ -136,9 +136,9 @@ let currentDay=0, editingStopIdx=-1;
 
 function saveDays(){localStorage.setItem('hk_days',JSON.stringify(days))}
 function renderDays(){
- const routeEl = document.getElementById('routeSummary');
+const routeEl = document.getElementById('routeSummary');
 if (routeEl) {
-  routeEl.textContent = days.map(d => d.title || d.name).join(' ／ ');
+  routeEl.innerHTML = days.map(d => `<b>${esc(d.name)}</b>：${esc(d.title || '待安排')}`).join('<br>');
 }
  document.getElementById('daytabs').innerHTML=days.map((d,i)=>`<button class="${i===currentDay?'active':''}" onclick="selectDay(${i})"><b>${d.name}</b><br><small>${d.date}</small></button>`).join('');
  let d=days[currentDay];
