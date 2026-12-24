@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>北海道雪旅手冊｜Hokkaido Snow Trip</title>
+<title>旅遊手冊｜Trip</title>
 <style>
 :root{--ink:#24364b;--muted:#718096;--blue:#b9d9ec;--ice:#eef7fb;--navy:#31516b;--pink:#f5dfe1;--white:#fff;--line:#e2edf3;--shadow:0 12px 32px #294b6412}
 *{box-sizing:border-box}body{margin:0;background:#f5f9fb;color:var(--ink);font-family:ui-rounded,"Noto Sans TC",system-ui,sans-serif}
@@ -39,10 +39,10 @@ a{color:#426e8b} .notice{background:#fff8e9;border:1px solid #f1e2bb;border-radi
 <header><div class="eyebrow">YOUR WINTER GETAWAY · JAPAN</div><h1>北海道雪旅手冊 <span style="font-size:.65em">❄️</span></h1><p class="sub">札幌・小樽・二世谷｜滑雪、溫泉與冬日散策</p></header>
 <main class="wrap">
 <div class="stats">
- <div class="stat"><small>旅遊天數</small><strong>7 天 6 夜</strong></div>
- <div class="stat"><small>目的地</small><strong>北海道・日本</strong></div>
- <div class="stat"><small>旅遊日期</small><strong>待填寫</strong></div>
- <div class="stat"><small>旅伴人數</small><strong>待填寫</strong></div>
+ <div class="stat" onclick="editStat('days')" style="cursor:pointer"><small>旅遊天數 ✏️</small><strong id="statDays">7 天 6 夜</strong></div>
+ <div class="stat" onclick="editStat('dest')" style="cursor:pointer"><small>目的地 ✏️</small><strong id="statDest">北海道・日本</strong></div>
+ <div class="stat" onclick="editStat('date')" style="cursor:pointer"><small>旅遊日期 ✏️</small><strong id="statDate">待填寫</strong></div>
+ <div class="stat" onclick="editStat('people')" style="cursor:pointer"><small>旅伴人數 ✏️</small><strong id="statPeople">待填寫</strong></div>
 </div>
 <nav id="nav">
 <button class="active" data-page="home">🏠 旅程總覽</button><button data-page="flight">✈️ 航班住宿</button><button data-page="itinerary">📅 每日行程</button><button data-page="expenses">💰 旅遊記帳</button><button data-page="packing">🧳 行李清單</button><button data-page="spots">📍 景點收藏</button><button data-page="memo">📒 旅遊備忘</button>
@@ -111,6 +111,26 @@ a{color:#426e8b} .notice{background:#fff8e9;border:1px solid #f1e2bb;border-radi
   </div>
  </div>
 </div>
+
+ const DEFAULT_STATS = { days: '7 天 6 夜', dest: '北海道・日本', date: '待填寫', people: '待填寫' };
+let stats = JSON.parse(localStorage.getItem('hk_stats') || 'null') || DEFAULT_STATS;
+const STAT_LABELS = { days: '旅遊天數', dest: '目的地', date: '旅遊日期', people: '旅伴人數' };
+
+function renderStats(){
+  document.getElementById('statDays').textContent = stats.days;
+  document.getElementById('statDest').textContent = stats.dest;
+  document.getElementById('statDate').textContent = stats.date;
+  document.getElementById('statPeople').textContent = stats.people;
+}
+function editStat(key){
+  const val = prompt(`請輸入${STAT_LABELS[key]}：`, stats[key] === '待填寫' ? '' : stats[key]);
+  if(val !== null){
+    stats[key] = val.trim() || '待填寫';
+    localStorage.setItem('hk_stats', JSON.stringify(stats));
+    renderStats();
+  }
+}
+renderStats();
 
 <script>
 const DEFAULT_DAYS=[
