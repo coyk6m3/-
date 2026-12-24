@@ -112,25 +112,6 @@ a{color:#426e8b} .notice{background:#fff8e9;border:1px solid #f1e2bb;border-radi
  </div>
 </div>
 
- const DEFAULT_STATS = { days: '7 天 6 夜', dest: '北海道・日本', date: '待填寫', people: '待填寫' };
-let stats = JSON.parse(localStorage.getItem('hk_stats') || 'null') || DEFAULT_STATS;
-const STAT_LABELS = { days: '旅遊天數', dest: '目的地', date: '旅遊日期', people: '旅伴人數' };
-
-function renderStats(){
-  document.getElementById('statDays').textContent = stats.days;
-  document.getElementById('statDest').textContent = stats.dest;
-  document.getElementById('statDate').textContent = stats.date;
-  document.getElementById('statPeople').textContent = stats.people;
-}
-function editStat(key){
-  const val = prompt(`請輸入${STAT_LABELS[key]}：`, stats[key] === '待填寫' ? '' : stats[key]);
-  if(val !== null){
-    stats[key] = val.trim() || '待填寫';
-    localStorage.setItem('hk_stats', JSON.stringify(stats));
-    renderStats();
-  }
-}
-renderStats();
 
 <script>
 const DEFAULT_DAYS=[
@@ -225,5 +206,24 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function exportData(){let data={days,expenses,packing,memo:document.getElementById('memoText').value};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='hokkaido-trip-data.json';a.click();URL.revokeObjectURL(a.href)}
 function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(Array.isArray(d.days))days=d.days;expenses=d.expenses||[];packing=d.packing||[];document.getElementById('memoText').value=d.memo||'';saveDays();saveMemo();persist();renderDays();renderExpenses();renderPacking();alert('資料匯入完成')}catch(e){alert('檔案格式不正確')}};r.readAsText(f)}
 renderDays();renderExpenses();renderPacking();document.getElementById('memoText').value=localStorage.getItem('hk_memo')||'';
+ const DEFAULT_STATS = { days: '7 天 6 夜', dest: '北海道・日本', date: '待填寫', people: '待填寫' };
+let stats = JSON.parse(localStorage.getItem('hk_stats') || 'null') || DEFAULT_STATS;
+const STAT_LABELS = { days: '旅遊天數', dest: '目的地', date: '旅遊日期', people: '旅伴人數' };
+
+function renderStats(){
+  document.getElementById('statDays').textContent = stats.days;
+  document.getElementById('statDest').textContent = stats.dest;
+  document.getElementById('statDate').textContent = stats.date;
+  document.getElementById('statPeople').textContent = stats.people;
+}
+function editStat(key){
+  const val = prompt(`請輸入${STAT_LABELS[key]}：`, stats[key] === '待填寫' ? '' : stats[key]);
+  if(val !== null){
+    stats[key] = val.trim() || '待填寫';
+    localStorage.setItem('hk_stats', JSON.stringify(stats));
+    renderStats();
+  }
+}
+renderStats();
 </script>
 </body></html>
